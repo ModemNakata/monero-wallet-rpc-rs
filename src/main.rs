@@ -186,6 +186,15 @@ pub async fn create_address(
         .await
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GetHeightResponse {
+    pub height: u64,
+}
+
+pub async fn get_height(wallet: &MoneroWallet) -> Result<GetHeightResponse, MoneroError> {
+    wallet.rpc_request("get_height", json!({})).await
+}
+
 #[tokio::main]
 async fn main() {
     dotenv::from_filename(".env").ok();
@@ -220,6 +229,12 @@ async fn main() {
     println!("\nTesting create_address...");
     match create_address(&wallet, 0, Some("test address"), None).await {
         Ok(resp) => println!("Created address: index={}, address={}", resp.address_index, resp.address),
+        Err(e) => println!("Error: {:?}", e),
+    }
+    
+    println!("\nTesting get_height...");
+    match get_height(&wallet).await {
+        Ok(resp) => println!("Height: {}", resp.height),
         Err(e) => println!("Error: {:?}", e),
     }
 }
